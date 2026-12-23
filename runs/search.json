@@ -1,0 +1,62 @@
+[
+ {
+  "case": "R01",
+  "query": "flat 2A: radiator stays cold, bedroom",
+  "one_question": true,
+  "three_questions": true
+ },
+ {
+  "case": "R03",
+  "query": "flat 4C: small damp patch, kitchen ceiling",
+  "one_question": true,
+  "three_questions": true
+ },
+ {
+  "case": "R04",
+  "query": "flat 1A: light flickers now and then, hall",
+  "one_question": true,
+  "three_questions": true
+ },
+ {
+  "case": "R05",
+  "query": "flat 3B: stiff lock, front door",
+  "one_question": false,
+  "three_questions": true
+ },
+ {
+  "case": "R07",
+  "query": "flat 2C: stops cooling for hours, flat, fridge",
+  "one_question": false,
+  "three_questions": true
+ },
+ {
+  "case": "R08",
+  "query": "flat 1C: smoke alarm beeping every minute, not specified",
+  "one_question": true,
+  "three_questions": true
+ },
+ {
+  "case": "R09",
+  "query": "flat 3A: out of order again, lift",
+  "one_question": false,
+  "three_questions": true
+ },
+ {
+  "case": "R10",
+  "query": "flat 5B: window does not close fully, bedroom",
+  "one_question": true,
+  "three_questions": true
+ },
+ {
+  "case": "R11",
+  "query": "flat 4B: thin crack, living room wall",
+  "one_question": true,
+  "three_questions": true
+ },
+ {
+  "case": "R12",
+  "query": "flat 5C: radiator stays cold, bedroom",
+  "one_question": false,
+  "three_questions": true
+ }
+]
