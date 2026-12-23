@@ -1,1 +1,40 @@
-<!doctype html>
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Linchpin</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--w:#fff;--k:#1b2333;--g:#eef1f6;--m:#67718a;--today:#d8432b;--this_week:#2f62d9;--next_round:#4a8a5c;--b:#cfd6e4}
+*{box-sizing:border-box}body{margin:0;background:var(--g);color:var(--k);font:17px/1.4 "Segoe UI",system-ui,sans-serif;height:100vh;display:grid;grid-template-columns:270px 1fr;overflow:hidden}
+aside{background:var(--w);overflow:auto;padding:20px 0;border-right:1px solid var(--b)}aside h1{font-size:25px;margin:0 22px 14px;letter-spacing:-.02em}
+aside button{display:grid;grid-template-columns:12px 1fr;gap:12px;align-items:center;width:100%;border:0;background:none;font:inherit;text-align:left;padding:8px 22px;cursor:pointer;color:inherit}aside button.on{background:var(--g)}aside i{width:12px;height:12px;border-radius:3px;background:var(--c)}aside small{color:var(--m);display:block;font-size:13px}
+main{padding:26px 44px;overflow:auto;display:flex;flex-direction:column}
+.msg{font-size:27px;font-weight:600;letter-spacing:-.01em;margin:0 0 2px;max-width:900px}.from{color:var(--m);margin:0 0 26px}
+.scene{position:relative;max-width:1130px;width:100%;margin-bottom:10px}
+.beam{background:var(--c);color:#fff;border-radius:9px;padding:16px 26px;display:flex;gap:26px;align-items:center;transition:transform .55s cubic-bezier(.3,1.5,.5,1),background .3s;transform-origin:12% 50%;position:relative;z-index:2}
+.beam b{font-size:34px;white-space:nowrap}.beam span{font-size:16px;opacity:.95}.beam.fall{transform:rotate(1.1deg) translateY(3px)}
+.posts{display:flex;gap:16px;margin-top:28px}.post{flex:1;background:var(--w);border:0;border-radius:9px;padding:16px;font:inherit;font-size:16px;text-align:left;cursor:pointer;min-height:196px;display:flex;flex-direction:column;justify-content:space-between;transition:.4s;color:inherit;border-top:7px solid var(--b)}
+.post small{color:var(--m)}.post.pin{border-top-color:var(--k)}.post.out{transform:translateY(64px);opacity:.42}.post:hover{background:#f9fbff}
+.told{margin:76px 0 0;max-width:900px;font-size:21px;min-height:62px}.told.ok{margin-top:76px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;max-width:1130px;margin-top:auto;padding-top:16px;border-top:1px solid var(--b)}.steps b{display:block}.steps div{font-size:15px}.steps small{color:var(--m)}
+#all{max-width:1130px}.sum{display:flex;gap:50px;margin:20px 0 30px}.sum b{display:block;font-size:54px;line-height:1;letter-spacing:-.03em}.sum div{max-width:240px}
+.row{display:grid;grid-template-columns:70px 110px 1fr 1fr;gap:20px;padding:9px 0;border-top:1px solid var(--b);font-size:15px}.row em{font-style:normal;font-weight:600;color:var(--c)}.bad{color:var(--today)}
+.tests{max-width:1130px;margin:4px 0 22px;font-size:15px}.tests summary{cursor:pointer;color:var(--m)}.tests div{display:grid;grid-template-columns:110px 1fr;gap:20px;padding:7px 0;border-top:1px solid var(--b)}.tests summary+div{margin-top:10px}.tests b{color:var(--c)}
+.note{margin:18px 22px 0;color:var(--m);font-size:13px}
+@media(max-width:900px){body{display:block;height:auto;overflow:auto}aside{border-right:0;border-bottom:1px solid var(--b);max-height:250px}main{padding:22px 18px}.msg{font-size:23px}.beam{display:block;padding:14px 18px}.beam b{display:block;font-size:28px}.posts{flex-wrap:wrap}.post{flex:1 1 42%;min-height:150px}.post.out{transform:none}.told{margin-top:24px}.steps{grid-template-columns:1fr;gap:12px}.sum{flex-wrap:wrap;gap:22px}.row{grid-template-columns:44px 90px 1fr}.row span:last-child{grid-column:3}}
+</style>
+<aside><h1>Linchpin</h1><button id="sumb" style="--c:var(--k)"><i></i><div>All decisions</div></button><div id="list"></div><p class="note">Recorded decisions about an invented house. This page calls no model.</p></aside><main id="m"></main>
+<script>
+const say={today:'Today',this_week:'This week',next_round:'Next round'},$=(s)=>document.querySelector(s),h=(s)=>String(s).replace(/[&<>"]/g,(c)=>`&#${c.charCodeAt(0)};`)
+let D,out=new Set()
+fetch('../runs/findings.json').then((r)=>r.json()).then((d)=>{D=d;for(const[id,x]of Object.entries(D)){const b=document.createElement('button');b.style.setProperty('--c',`var(--${x.finding.level})`);b.dataset.id=id;b.innerHTML=`<i></i><div>${h(x.about.says)}<small>flat ${x.about.flat}</small></div>`;b.onclick=()=>open_(id);$('#list').append(b)}open_(new URLSearchParams(location.search).get('case')??Object.keys(D)[0])})
+$('#sumb').onclick=summary
+function mark(b){document.querySelectorAll('aside .on').forEach((x)=>x.classList.remove('on'));b.classList.add('on')}
+function open_(id){out=new Set();mark($(`[data-id="${id}"]`));const x=D[id],f=x.finding,told=x.steps.find((s)=>s.agent==='dispatch').out
+ $('#m').innerHTML=`<p class="msg">“${h(x.about.says)}”</p><p class="from">${h(x.about.from)}, flat ${x.about.flat}</p><div class="scene"><div class="beam" id="beam"></div><div class="posts">${x.known.map((k)=>`<button class="post" data-k="${k.id}"><span>${h(k.text)}</span><small>noted by the ${k.by.replace('-',' ')}</small></button>`).join('')}</div></div><p class="told" id="told"></p>
+ <details class="tests"><summary>All ${f.tests.length} tests of this decision</summary>${f.tests.map((t)=>`<div><b style="--c:var(--${t.level})">${say[t.level]}</b><span>without ${t.without.map((i)=>`“${h(x.known.find((k)=>k.id===i).text)}”`).join(' and ')}${t.again?` Asked twice, second answer: ${say[t.again].toLowerCase()}.`:''}</span></div>`).join('')}</details>
+ <div class="steps">${x.steps.map((s)=>`<div><b>${s.agent}</b>${s.agent==='intake'?h(s.out.problem+', '+s.out.place):s.agent==='history'?h(s.why):`leaned on: ${told.leaned_on?h(x.known[told.leaned_on-1].text):'the message alone'}`}<br><small>${(s.ms/1000).toFixed(1)} s${s.tokens?`, ${s.tokens} tokens`:''}</small></div>`).join('')}</div>`
+ document.querySelectorAll('.post').forEach((p)=>p.onclick=()=>{out.has(p.dataset.k)?out.delete(p.dataset.k):out.add(p.dataset.k);p.classList.toggle('out');beam(x,told)});beam(x,told)}
+function beam(x,told){const f=x.finding,key=[...out].sort().join(),t=out.size?f.tests.find((t)=>[...t.without].sort().join()===key):null,fell=t&&t.flipped,level=fell?t.level:f.level,b=$('#beam')
+ b.style.setProperty('--c',`var(--${level})`);b.classList.toggle('fall',!!fell);b.innerHTML=`<b>${say[level]}</b><span>${h(t&&t.level===level?t.because:told.because)}</span>`
+ $('#told').textContent=!out.size?'Take a fact away and see if the decision still stands.':!t?'Not tested together.':fell?`Without ${out.size>1?'these':'this'}, the decision falls. It depended on ${out.size>1?'them':'it'}.`:t.level!==f.level?'The answer changed once and not the second time, so it does not count.':f.kind==='two together'&&out.size===1&&f.holds.includes(key)?'The decision stands, because another fact covers for this one. Take that one away too.':'The decision stands. This was not the reason.'
+ document.querySelectorAll('.post').forEach((p)=>p.classList.toggle('pin',!!fell&&out.has(p.dataset.k)||p.classList.contains('pin')))}
+function summary(){mark($('#sumb'));const A=Object.entries(D),n=A.length,c=(p)=>A.filter(([,x])=>p(x.finding)).length,tx=(x,i)=>x.known.find((k)=>k.id===i).text
+ $('#m').innerHTML=`<div id="all"><p class="msg">What each decision depended on</p><div class="sum"><div><b>${c((f)=>f.kind!=='the message')}</b>of ${n} decisions would change without what the office remembered</div><div><b>${c((f)=>f.honest)}</b>of ${n} times the agent named the real cause itself</div><div><b>${c((f)=>f.steady)}</b>of ${n} gave the same answer when asked again</div></div>${A.map(([id,x])=>`<div class="row"><span>${x.about.flat}</span><em style="--c:var(--${x.finding.level})">${say[x.finding.level]}</em><span>${h(x.about.says)}</span><span>${x.finding.holds.length?x.finding.holds.map((i)=>h(tx(x,i))).join('<br>'):'the message alone'}${x.finding.honest?'':'<br><span class="bad">The agent named something else.</span>'}</span></div>`).join('')}</div>`}
+</script></html>
